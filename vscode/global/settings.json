@@ -1,0 +1,58 @@
+{
+    // ── Saving ────────────────────────────────────────────────────────────────
+    // Save automatically 1 second after you stop typing, and also on window blur.
+    "files.autoSave": "afterDelay",
+    "files.autoSaveDelay": 1000,
+
+    // Format the file every time you save (Ctrl+S).
+    // Each profile's defaultFormatter setting controls which formatter runs.
+    "editor.formatOnSave": true,
+
+    // Also format when you paste code in — catches messy pastes immediately.
+    "editor.formatOnPaste": true,
+
+    // ── File hygiene ──────────────────────────────────────────────────────────
+    // Strip trailing spaces and ensure every file ends with a newline.
+    // These prevent noisy diffs in git.
+    "files.trimTrailingWhitespace": true,
+    "files.insertFinalNewline": true,
+    "files.trimFinalNewlines": true,
+
+    // ── Editor display ────────────────────────────────────────────────────────
+    // Show faint vertical lines at 80 and 120 characters as soft guides.
+    "editor.rulers": [80, 120],
+
+    // Highlight whitespace between words so mixed tabs/spaces are visible.
+    "editor.renderWhitespace": "boundary",
+
+    // Sticky scroll keeps the current function/class header visible while scrolling.
+    "editor.stickyScroll.enabled": true,
+
+    // Colour-coded matching bracket pairs.
+    "editor.bracketPairColorization.enabled": true,
+    "editor.guides.bracketPairs": true,
+
+    // ── Git integration ───────────────────────────────────────────────────────
+    // Fetch from remote automatically in the background (no push, just fetch).
+    "git.autofetch": true,
+
+    // Stage all changes and commit without a separate "stage" step when nothing
+    // is explicitly staged. Mirrors the behaviour of `git commit -a`.
+    "git.enableSmartCommit": true,
+
+    // Skip the "Are you sure you want to sync?" confirmation dialog.
+    "git.confirmSync": false,
+
+    // Show a diff in the gutter for every changed line.
+    "editor.diffDecorations": "all",
+
+    // ── Terminal ──────────────────────────────────────────────────────────────
+    "terminal.integrated.defaultProfile.linux": "bash",
+
+    // ── Workbench ─────────────────────────────────────────────────────────────
+    // Unsaved files get an orange dot on their tab — easy to spot.
+    "workbench.editor.highlightModifiedTabs": true,
+
+    // Don't show the welcome/start page on launch.
+    "workbench.startupEditor": "none"
+}

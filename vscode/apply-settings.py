@@ -1,14 +1,17 @@
 #!/usr/bin/env python3
 """
 apply-settings.py
-Finds each VS Code profile directory and writes the corresponding settings.json.
+Applies VS Code settings to each profile.
+
+Merge order (later values win):
+  1. global/settings.json  — best-practice defaults shared by all profiles
+  2. profiles/<name>/settings.json  — profile-specific overrides
 
 Usage: python3 apply-settings.py <profiles-source-dir>
 """
 
 import json
-import os
-import shutil
+import re
 import sys
 from pathlib import Path
 
@@ -20,6 +23,18 @@ PROFILE_MAP = {
     "C Embedded":    "c-embedded",
     "Rust Embedded": "rust-embedded",
 }
+
+
+def strip_comments(text: str) -> str:
+    """Remove // line comments from a JSON-with-comments file."""
+    # Remove // comments (but not inside strings)
+    text = re.sub(r'(?<!:)//.*', '', text)
+    return text
+
+
+def load_json(path: Path) -> dict:
+    """Load a JSON or JSON-with-comments file."""
+    return json.loads(strip_comments(path.read_text()))
 
 
 def find_profile_dirs() -> dict[str, Path]:
@@ -50,9 +65,29 @@ def find_profile_dirs() -> dict[str, Path]:
 def apply_settings(profiles_source_dir: Path) -> None:
     profile_dirs = find_profile_dirs()
 
+    # Load global settings (shared baseline for all profiles)
+    global_settings_path = profiles_source_dir.parent / "global" / "settings.json"
+    global_settings: dict = {}
+    if global_settings_path.exists():
+        global_settings = load_json(global_settings_path)
+        print(f"  Loaded global settings from {global_settings_path}")
+
+        # Also write global settings to the Default profile (the VS Code base)
+        default_settings = VSCODE_USER_DIR / "settings.json"
+        existing_default: dict = {}
+        if default_settings.exists():
+            try:
+                existing_default = load_json(default_settings)
+            except (json.JSONDecodeError, OSError):
+                pass
+        merged_default = {**existing_default, **global_settings}
+        default_settings.write_text(json.dumps(merged_default, indent=4))
+        print(f"  [OK]   Default profile -> {default_settings}")
+    else:
+        print(f"  [WARN] No global/settings.json found at {global_settings_path}")
+
     if not profile_dirs:
-        print("  No matching profiles found in VS Code storage.")
-        print("  Make sure setup.sh has been run and VS Code has been opened at least once.")
+        print("  No named profiles found in VS Code storage — only global settings applied.")
         return
 
     for profile_name, source_key in PROFILE_MAP.items():
@@ -68,16 +103,9 @@ def apply_settings(profiles_source_dir: Path) -> None:
         dest_dir = profile_dirs[profile_name]
         dest_settings = dest_dir / "settings.json"
 
-        # Merge: preserve any existing keys not in our file
-        existing = {}
-        if dest_settings.exists():
-            try:
-                existing = json.loads(dest_settings.read_text())
-            except (json.JSONDecodeError, OSError):
-                pass
-
-        new_settings = json.loads(source_settings.read_text())
-        merged = {**existing, **new_settings}
+        # Merge order: global -> profile-specific (profile wins on conflicts)
+        profile_settings = load_json(source_settings)
+        merged = {**global_settings, **profile_settings}
 
         dest_settings.write_text(json.dumps(merged, indent=4))
         print(f"  [OK]   {profile_name} -> {dest_settings}")

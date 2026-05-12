@@ -1,0 +1,88 @@
+#!/usr/bin/env bash
+# ~/.config/git/hooks/pre-commit
+#
+# Global git pre-commit hook.
+# Runs formatters/linters on staged files before every commit.
+# Install once with: git config --global core.hooksPath ~/.config/git/hooks
+#
+# To bypass in an emergency: git commit --no-verify
+
+set -e
+
+# Helper: list staged files matching a pattern
+staged() { git diff --cached --name-only --diff-filter=ACMR | grep -E "$1" 2>/dev/null || true; }
+
+RUST_FILES=$(staged '\.(rs)$')
+TS_FILES=$(staged '\.(ts|tsx|js|jsx)$')
+C_FILES=$(staged '\.(c|h|cpp|hpp|cc)$')
+
+# ── Rust ──────────────────────────────────────────────────────────────────────
+if [[ -n "$RUST_FILES" ]] && command -v cargo &>/dev/null; then
+    echo "[pre-commit] Running cargo fmt check..."
+    # --check exits non-zero if formatting is needed (doesn't modify files)
+    cargo fmt --all -- --check || {
+        echo ""
+        echo "  Rust formatting issues found."
+        echo "  Run: cargo fmt --all"
+        echo "  Then re-stage and commit."
+        exit 1
+    }
+
+    echo "[pre-commit] Running cargo clippy..."
+    cargo clippy --all-targets --quiet -- -D warnings 2>&1 | head -30 || {
+        echo ""
+        echo "  Clippy warnings found (treated as errors)."
+        echo "  Fix the warnings above, then re-stage and commit."
+        exit 1
+    }
+fi
+
+# ── TypeScript / JavaScript ───────────────────────────────────────────────────
+if [[ -n "$TS_FILES" ]]; then
+    # Try eslint (local project install preferred over global)
+    ESLINT="$(npm bin 2>/dev/null)/eslint"
+    [[ -x "$ESLINT" ]] || ESLINT="$(which eslint 2>/dev/null)" || ESLINT=""
+
+    if [[ -n "$ESLINT" ]]; then
+        echo "[pre-commit] Running eslint..."
+        echo "$TS_FILES" | xargs "$ESLINT" --max-warnings=0 || {
+            echo ""
+            echo "  ESLint errors found."
+            echo "  Fix the issues above, then re-stage and commit."
+            exit 1
+        }
+    fi
+
+    # Try prettier format check
+    PRETTIER="$(npm bin 2>/dev/null)/prettier"
+    [[ -x "$PRETTIER" ]] || PRETTIER="$(which prettier 2>/dev/null)" || PRETTIER=""
+
+    if [[ -n "$PRETTIER" ]]; then
+        echo "[pre-commit] Running prettier check..."
+        echo "$TS_FILES" | xargs "$PRETTIER" --check --loglevel=warn || {
+            echo ""
+            echo "  Prettier formatting issues found."
+            echo "  Run: prettier --write <files>"
+            echo "  Then re-stage and commit."
+            exit 1
+        }
+    fi
+fi
+
+# ── C / C++ ───────────────────────────────────────────────────────────────────
+if [[ -n "$C_FILES" ]] && command -v clang-format &>/dev/null; then
+    echo "[pre-commit] Running clang-format check..."
+    FAILED=0
+    while IFS= read -r f; do
+        diff <(clang-format "$f") "$f" > /dev/null || { echo "  Needs formatting: $f"; FAILED=1; }
+    done <<< "$C_FILES"
+
+    if [[ "$FAILED" -eq 1 ]]; then
+        echo ""
+        echo "  Run: clang-format -i <files>"
+        echo "  Then re-stage and commit."
+        exit 1
+    fi
+fi
+
+exit 0

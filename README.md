@@ -1,10 +1,18 @@
-# dotfiles
+# settings-vscode
 
-Personal dotfiles — portable VS Code profile setup.
+Portable VS Code settings — profiles, global defaults, and a git pre-commit hook.  
+Clone this repo on any machine and run one script to be fully set up.
 
-## VS Code Profiles
+## What's included
 
-Three profiles, each with a distinct theme and purpose-specific extensions.
+| Thing | What it does |
+|---|---|
+| **global/settings.json** | Best-practice defaults applied to *all* profiles (format on save, autosave, git autofetch, file hygiene) |
+| **profiles/\*/settings.json** | Per-profile overrides (theme, language-specific settings) |
+| **profiles/\*/extensions.txt** | Extensions to install for each profile |
+| **git/hooks/pre-commit** | Runs `cargo fmt`, `clippy`, `eslint`, `prettier`, or `clang-format` on staged files before every commit |
+
+## Profiles
 
 | Profile | Theme | Purpose |
 |---|---|---|
@@ -15,33 +23,60 @@ Three profiles, each with a distinct theme and purpose-specific extensions.
 ## Setup on a new machine
 
 ```bash
-git clone https://github.com/<you>/dotfiles ~/dotfiles
-cd ~/dotfiles/vscode
+git clone https://github.com/<you>/settings-vscode ~/settings-vscode
+cd ~/settings-vscode/vscode
 bash setup.sh
 ```
 
-Then reload VS Code and switch profiles via:  
-`File > Preferences > Profiles > <name>`
+Restart VS Code, then switch profiles via `File > Preferences > Profiles`.
+
+## How the settings merge works
+
+```
+global/settings.json          ← applied first (shared baseline)
+  +
+profiles/<name>/settings.json ← applied second (profile wins on conflicts)
+  =
+~/.config/Code/User/profiles/<id>/settings.json
+```
+
+Global settings are also written to the Default profile so they apply even when no named profile is active.
+
+## Pre-commit hook
+
+Installed globally — runs on every `git commit` across all repos.
+
+| Language | Check |
+|---|---|
+| Rust | `cargo fmt --check` + `cargo clippy -D warnings` |
+| TS/JS | `eslint --max-warnings=0` + `prettier --check` |
+| C/C++ | `clang-format` diff check |
+
+**Bypass once:** `git commit --no-verify`  
+**Disable globally:** `git config --global --unset core.hooksPath`
 
 ## Structure
 
 ```
-vscode/
-  setup.sh                  # bootstrap script
-  apply-settings.py         # writes settings.json into VS Code profile dirs
-  profiles/
-    typescript/
-      extensions.txt        # one extension ID per line
-      settings.json         # profile-specific VS Code settings
-    c-embedded/
-      extensions.txt
-      settings.json
-    rust-embedded/
-      extensions.txt
-      settings.json
+settings-vscode/
+  vscode/
+    setup.sh               ← run this on a new machine
+    create-profiles.py     ← creates VS Code profile dirs + DB entries
+    apply-settings.py      ← merges global + profile settings into VS Code
+    global/
+      settings.json        ← shared best-practice settings
+    profiles/
+      typescript/
+        extensions.txt
+        settings.json
+      c-embedded/
+        extensions.txt
+        settings.json
+      rust-embedded/
+        extensions.txt
+        settings.json
+  git/
+    hooks/
+      pre-commit           ← global lint-before-commit hook
 ```
 
-## Updating
-
-Edit the `settings.json` or `extensions.txt` for a profile and re-run `setup.sh`.  
-Commit and push to keep GitHub in sync.
