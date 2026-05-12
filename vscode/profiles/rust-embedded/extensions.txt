@@ -1,5 +1,7 @@
 Catppuccin.catppuccin-vsc
 Catppuccin.catppuccin-vsc-icons
+Endormi.2077-theme
+dekirisu.dekirisu-rust-themes
 rust-lang.rust-analyzer
 probe-rs.probe-rs-debugger
 tamasfe.even-better-toml
