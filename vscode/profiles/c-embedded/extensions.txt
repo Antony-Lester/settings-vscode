@@ -1,0 +1,12 @@
+sdras.night-owl
+PKief.material-icon-theme
+ms-vscode.cpptools
+ms-vscode.cmake-tools
+twxs.cmake
+marus25.cortex-debug
+ms-vscode.vscode-serial-monitor
+ms-vscode.hexeditor
+ms-vscode.embedded-tools
+usernamehw.errorlens
+ms-vscode.makefile-tools
+llvm-vs-code-extensions.vscode-clangd

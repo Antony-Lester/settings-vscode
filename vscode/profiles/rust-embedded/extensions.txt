@@ -1,0 +1,10 @@
+Catppuccin.catppuccin-vsc
+Catppuccin.catppuccin-vsc-icons
+rust-lang.rust-analyzer
+probe-rs.probe-rs-debugger
+tamasfe.even-better-toml
+serayuzgur.crates
+usernamehw.errorlens
+ms-vscode.hexeditor
+ms-vscode.vscode-serial-monitor
+vadimcn.vscode-lldb

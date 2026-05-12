@@ -1,0 +1,12 @@
+dracula-theme.theme-dracula
+vscode-icons-team.vscode-icons
+dbaeumer.vscode-eslint
+esbenp.prettier-vscode
+eamodio.gitlens
+usernamehw.errorlens
+wix.vscode-import-cost
+formulahendry.auto-rename-tag
+christian-kohler.path-intellisense
+yoavbls.pretty-ts-errors
+streetsidesoftware.code-spell-checker
+ms-vscode.vscode-typescript-next
